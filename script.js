@@ -14,6 +14,9 @@ const firebaseConfig = {
   measurementId: "G-5XHX2RG4R0"
 };
 
+const appRootUrl = new URL('./', import.meta.url);
+const loginUrl = new URL("login/", appRootUrl);
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -32,7 +35,7 @@ onAuthStateChanged(auth, (user) => {
     if (user) {
         currentUser = user;
         if (loginBtn) {
-            window.location.replace('/');
+            window.location.replace(appRootUrl.href);
         } else {
             subscribeMyTracks(user.uid);
         }
@@ -40,13 +43,13 @@ onAuthStateChanged(auth, (user) => {
         const isGuest = localStorage.getItem('guestMode') === 'true';
         if (isGuest) {
             if (loginBtn) {
-                window.location.replace('/');
+                window.location.replace(appRootUrl.href);
             } else {
                 loadGuestTracks();
             }
         } else {
             if (!loginBtn) {
-                window.location.replace('/login');
+                window.location.replace(loginUrl.href);
             }
         }
     }
@@ -60,7 +63,7 @@ if (loginBtn) {
 
     guestBtn.addEventListener('click', () => {
         localStorage.setItem('guestMode', 'true');
-        window.location.replace('/');
+        window.location.replace(appRootUrl.href);
     });
 }
 
@@ -69,12 +72,12 @@ if (logoutBtn) {
         if (localStorage.getItem('guestMode') === 'true') {
             if(confirm("비회원 모드를 종료하시겠습니까?")) {
                 localStorage.removeItem('guestMode');
-                window.location.replace('/login');
+                window.location.replace(loginUrl.href);
             }
         } else {
             if(confirm("로그아웃 하시겠습니까?")) {
                 signOut(auth).then(() => {
-                    window.location.replace('/login');
+                    window.location.replace(loginUrl.href);
                 });
             }
         }
